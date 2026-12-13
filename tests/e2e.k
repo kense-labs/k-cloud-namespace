@@ -17,5 +17,20 @@ fn main() {
         var req = str(""); loop { let n = net::read(peer, req, 2048); assert(n >= 0); if n == 0 { break; } }
         if i == 3 || i == 5 { assert(req.len == 0); } else { assert(starts_with(req, if get { "GET /api/v1/namespaces HTTP/1.1" } else { "POST /api/v1/namespaces HTTP/1.1" })); }
     }
-    assert(cloud_namespace::namespace_diagnostic(-3) == "timeout"); print("E2E OK");
+    assert(cloud_namespace::namespace_diagnostic(-3) == "timeout");
+    var lbl = cloud_namespace::SelinuxLabel { .. };
+    assert(cloud_namespace::selinux_parse("system_u:object_r:container_t:s0:c12,c345", lbl));
+    assert(lbl.c1 == 12 && lbl.c2 == 345);
+    var fmt = str("");
+    assert(cloud_namespace::selinux_format(lbl, fmt) && fmt[..] == "system_u:object_r:container_t:s0:c12,c345");
+    assert(!cloud_namespace::selinux_parse("system_u:object_r:container_t:s0:c50,c50", lbl));
+    var pool = cloud_namespace::McsPool { .. };
+    assert(cloud_namespace::mcs_reserve(pool, 100, 12));
+    assert(!cloud_namespace::mcs_reserve(pool, 12, 100));
+    assert(cloud_namespace::mcs_release(pool, 12, 100) && cloud_namespace::mcs_reserve(pool, 12, 100));
+    var sub = cloud_namespace::SubIdRange { .. };
+    assert(cloud_namespace::subid_parse("alice:100000:65536\nbob:165536:65536\n", "alice", 65536, sub));
+    assert(sub.start == 100000 && sub.count == 65536);
+    assert(!cloud_namespace::subid_parse("alice:100000:65536\nbob:150000:65536\n", "alice", 65536, sub));
+    print("E2E OK");
 }
