@@ -29,7 +29,7 @@ fn main() { var k = 0;
         "system_u:object_r:container_t:s0:c1,c-2",
         ":object_r:container_t:s0",
         "system_u::container_t:s0",
-        ""
+        "",
     ];
     for i in 16 {
         var l = cloud_namespace::SelinuxLabel { c1: 99, .. };

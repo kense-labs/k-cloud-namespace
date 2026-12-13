@@ -62,8 +62,8 @@ struct SelinuxLabel {
     role: u8[..32] = "object_r",
     kind: u8[..64] = "container_t",
     sens: u8[..16] = "s0",
-    c1: i32 = -1,
-    c2: i32 = -1,
+    c1:   i32      = -1,
+    c2:   i32      = -1,
 }
 
 fn selinux_ident(s: const u8[:], limit: i64) -> bool {
@@ -123,7 +123,7 @@ fn selinux_format(l: const SelinuxLabel&, out: u8[>..]&) -> bool {
 struct McsPool {
     used_c1: i32[64] = [-1; 64],
     used_c2: i32[64] = [-1; 64],
-    count: i64 = 0,
+    count:   i64     = 0,
 }
 
 fn mcs_reserve(pool: McsPool&, a: i32, b: i32) -> bool {
@@ -157,9 +157,9 @@ fn mcs_release(pool: McsPool&, a: i32, b: i32) -> bool {
 }
 
 struct SubIdRange {
-    user: u8[..64] = "",
-    start: i64 = 0,
-    count: i64 = 0,
+    user:  u8[..64] = "",
+    start: i64      = 0,
+    count: i64      = 0,
 }
 
 fn parse_u32_str(s: const u8[:]) -> i64 {
@@ -176,8 +176,8 @@ fn parse_u32_str(s: const u8[:]) -> i64 {
 fn subid_parse(text: const u8[:], target_user: const u8[:], min_count: i64, out: SubIdRange&) -> bool {
     if text.len == 0 || text.len > 65536 || target_user.len == 0 || target_user.len > 64 || min_count < 1 || contains(text, 0) { return false; }
     var starts: i64[64] = [0; 64];
-    var ends: i64[64] = [0; 64];
-    var n: i64 = 0;
+    var ends:   i64[64] = [0; 64];
+    var n:      i64     = 0;
     var found = false;
     var matched = SubIdRange { .. };
     for line in split(text, 10) {
