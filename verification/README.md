@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `ea4e2b3a8fbb5e1bd499026be244a357f04f48bb`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
-- [端到端程序](../tests/e2e.k) 通过。验证范围为通过调用方已连接的可信代理读取 Kubernetes v1 完整命名空间快照，最多 1 MiB 和 1024 项。按新鲜快照创建缺失项，已有活动项重放不发送请求，删除中拒绝。连接由库关闭，错误保留输出，写入超时须重新列举。只支持 Content-Length，不含 TLS、鉴权、分页、并发冲突重试和真实集群验证。
-- [独立判据及枚举](model.k) 生成 135 个观察值，期望为真的有 4 个，为假的有 131 个。
-- 输入边界为五个名称、三种 UID、三种阶段与完整、续页、坏尾项组合。检查 UID 与名称冲突、版本、失败隔离。TCP 回环另测创建、重放、403、删除与超时。未穷举 HTTP 分片和任意 JSON。
-- 契约文件 SHA-256 为 `ecffd6f4a2fcd63a22c81ac024c4ded723378bb0260f8faf13a970bcfb3363f9`。
+- 实现提交 `285ae1e85ef66aaa2929d89dee9544bb5c2243af`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
+- [端到端程序](../tests/e2e.k) 通过。验证范围为读取与创建 Kubernetes Namespace 快照，并新增面向 opencontainers/selinux 的安全上下文编解码与有界 MCS 类别对互斥分配器，以及面向 rootlesskit/v3 的 /etc/subuid 与 /etc/subgid 非重叠区间校验解析。
+- [独立判据及枚举](model.k) 生成 199 个观察值，期望为真的有 12 个，为假的有 187 个。
+- 输入边界为保留原 135 项 Namespace 快照判据，新增 32 项 SELinux 上下文与 MCS 冲突判据及 32 项 RootlessKit subuid 区间重叠与最小容量判据，共 199 项。
+- 契约文件 SHA-256 为 `c0330b5762af60ced59dbf194197fbe578b8eacf37ef4a0e4299d94ddec5459d`。
 
 ## 结果
 
 ```text
-states: 269 generated, 135 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=134 Evaluate=134
+states: 397 generated, 199 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=198 Evaluate=198
 VERDICT: PASS
-states: 271 generated, 136 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=135 Evaluate=135
+states: 399 generated, 200 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=199 Evaluate=199
 VERDICT: PASS
 ```
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `old.name[..] == item.name[..] || old.uid[..] == item.uid[..]` 改为 `old.name[..] == item.name[..]` 后，第 0 号观察值出现反例。预期 0，实际 1，后置条件 1。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `        if pool.used_c1[i] == lo && pool.used_c2[i] == hi { return false; }` 改为 `        if false && pool.used_c1[i] == lo && pool.used_c2[i] == hi { return false; }` 后，第 159 号观察值出现反例。预期 0，实际 1，后置条件 1。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 
