@@ -1,5 +1,6 @@
 import std;
 import cloud_namespace from "..";
+import cloud_namespace.internal.ns_val;
 import net;
 fn main() {
     let l = net::listen_tcp("127.0.0.1", 0); assert(l > 0); defer net::close(l);
@@ -32,5 +33,25 @@ fn main() {
     assert(cloud_namespace::subid_parse("alice:100000:65536\nbob:165536:65536\n", "alice", 65536, sub));
     assert(sub.start == 100000 && sub.count == 65536);
     assert(!cloud_namespace::subid_parse("alice:100000:65536\nbob:150000:65536\n", "alice", 65536, sub));
+    exercise_val_branches();
+    var sl = cloud_namespace::SelinuxLabel { user: "u", role: "r", kind: "t", sens: "s0", c1: -1, c2: -1 };
+    var sout = str(""); assert(cloud_namespace::selinux_format(sl, sout) && sout[..] == "u:r:t:s0");
+    var pool = cloud_namespace::McsPool { .. };
+    assert(!cloud_namespace::mcs_release(pool, 1, 2));
     print("E2E OK");
+}
+fn exercise_val_branches() {
+    var vp = ns_val::Pool { .. };
+    let rich = "{\"a\":null,\"b\":true,\"c\":false,\"d\":-7,\"e\":1.5,\"f\":1.0,\"g\":[],\"h\":[1,2],\"i\":{},\"s\":\"\\\"\\\\\\/\\b\\f\\n\\r\\t\\u0041\\u00e9\\u4e2d\\uD83D\\uDE00\"}";
+    let rid, rerr = ns_val::parse_json(vp, rich);
+    assert(rid >= 0 && rerr.len == 0);
+    let bads = ["", "\"", "\"\\", "\"\\x\"", "\"\\u12\"", "\"\\uGGGG\"", "\"\x01\"", "{1}", "{\"a\"1}", "{\"a\":1", "{\"a\":1 2}", "{\"a\":@}", "[1", "[1 2]", "[@]", "-", "@", "1 2"];
+    for b in bads { let bid, berr = ns_val::parse_json(vp, b); assert(bid < 0 && berr.len > 0); }
+    let dup_id, dup_err = ns_val::parse_json(vp, "{\"a\":1,\"a\":2}"); assert(dup_id < 0 && dup_err.len > 0);
+    let ksp = ns_val::intern(vp, "a"); ns_val::obj_set_span(vp, rid, ksp, ns_val::new_int(vp, 9));
+    let empty_sp = ns_val::intern(vp, ""); assert(empty_sp.len == 0);
+    assert(ns_val::as_str(vp, rid).len == 0 && ns_val::as_str(vp, -1).len == 0);
+    let harr = ns_val::obj_get(vp, rid, "h");
+    assert(ns_val::arr_get(vp, harr, 1) >= 0 && ns_val::arr_get(vp, harr, 99) == -1 && ns_val::arr_get(vp, -1, 0) == -1);
+    assert(ns_val::obj_get(vp, -1, "a") == -1);
 }
