@@ -3,7 +3,7 @@ import std;
 import net;
 import .internal.ns_http;
 import .internal.ns_val;
-fn label(s: const u8[:]) -> bool {
+inline fn label(s: const u8[:]) -> bool {
     if s.len == 0 || s.len > 63 || s[0] == 45 || s[s.len - 1] == 45 { return false; }
     for c in s { if !(c >= 97 && c <= 122) && !(c >= 48 && c <= 57) && c != 45 { return false; } } return true;
 }
@@ -19,7 +19,7 @@ fn decode(p: ns_val::Pool&, text: const u8[:]) -> i64 {
     let root, err = ns_val::parse_json(p, text); return root;
 }
 struct Entry { name: u8[..63] = "", uid: u8[..128] = "", active: bool = false, }
-fn namespace_diagnostic(rc: i64) -> const u8[:] {
+inline fn namespace_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; } if rc > 0 { return "service refused"; } if rc == -3 { return "timeout"; } if rc == -4 { return "invalid namespace snapshot"; } if rc == -5 { return "terminating"; } return "transport failure";
 }
 fn entry(p: const ns_val::Pool&, id: i64, out: Entry&) -> bool {
