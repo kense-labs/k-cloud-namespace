@@ -1,6 +1,6 @@
 # 有限域契约验证
 
-- 实现提交 `20753c391a20268b9a52f214e153dd66d7d4c7d9`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `c73d9ea135cc441774bdcdbe271e78110c7e7ef0`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为读取与创建 Kubernetes Namespace 快照，并新增面向 opencontainers/selinux 的安全上下文编解码与有界 MCS 类别对互斥分配器，以及面向 rootlesskit/v3 的 /etc/subuid 与 /etc/subgid 非重叠区间校验解析。
 - [独立判据及枚举](model.k) 生成 199 个观察值，期望为真的有 12 个，为假的有 187 个。
 - 输入边界为保留原 135 项 Namespace 快照判据，新增 32 项 SELinux 上下文与 MCS 冲突判据及 32 项 RootlessKit subuid 区间重叠与最小容量判据，共 199 项。
